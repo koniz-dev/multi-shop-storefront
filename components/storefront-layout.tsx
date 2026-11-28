@@ -9,10 +9,10 @@ import ModalProvider from '@/providers/modal-provider';
 export default function StorefrontLayout({ shop, children }: { shop: Shop; children: ReactNode }) {
   return (
     <ShopProvider key={shop.storeId} storeId={shop.storeId} slug={shop.slug} migrateLegacyCart={shop.migrateLegacyCart}>
-      <ModalProvider />
-      <Navbar shop={shop} />
+      {!shop.legacyRedirect && <ModalProvider />}
+      {!shop.legacyRedirect && <Navbar shop={shop} />}
       {children}
-      <Footer />
+      {!shop.legacyRedirect && <Footer />}
     </ShopProvider>
   );
 }

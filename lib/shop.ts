@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 
 const objectIdPattern = /^[a-f\d]{24}$/i;
@@ -13,6 +13,7 @@ export interface Shop {
   billboardId: string | null;
   apiUrl: string;
   migrateLegacyCart: boolean;
+  legacyRedirect: string | null;
 }
 
 function httpUrl(value: string | undefined) {
@@ -47,6 +48,7 @@ export function getLegacyShop(): Shop | null {
     billboardId: process.env.DEFAULT_BILLBOARD_ID || null,
     apiUrl: url.href.replace(/\/$/, ''),
     migrateLegacyCart: storeId === legacyCartStoreId(),
+    legacyRedirect: null,
   };
 }
 
@@ -63,6 +65,11 @@ export const findShopBySlug = cache(async (slug: string): Promise<Shop | null> =
   if (data.slug !== slug || typeof data.storeId !== 'string' || !objectIdPattern.test(data.storeId)
       || typeof data.name !== 'string') throw new Error('Invalid storefront configuration');
   const storeId = data.storeId.toLowerCase();
+  const legacy = typeof data.legacyUrl === 'string' ? httpUrl(data.legacyUrl) : null;
+  if (data.legacyUrl != null && (!legacy || legacy.pathname !== '/'
+      || (legacy.protocol !== 'https:' && legacy.hostname !== 'localhost'))) {
+    throw new Error('Invalid legacy storefront destination');
+  }
   return {
     storeId,
     name: data.name,
@@ -72,6 +79,7 @@ export const findShopBySlug = cache(async (slug: string): Promise<Shop | null> =
       : null,
     apiUrl: `${apiUrl}/${storeId}`,
     migrateLegacyCart: storeId === legacyCartStoreId(),
+    legacyRedirect: legacy?.origin ?? null,
   };
 });
 
@@ -79,6 +87,10 @@ export async function requireShop(slug?: string) {
   const shop = slug === undefined ? getLegacyShop() : await findShopBySlug(slug);
   if (!shop) notFound();
   return shop;
+}
+
+export function redirectToLegacy(shop: Shop, path: string) {
+  if (shop.legacyRedirect) redirect(`${shop.legacyRedirect}${path}`);
 }
 
 export async function getShopData<T>(shop: Shop, path: string): Promise<T | null> {

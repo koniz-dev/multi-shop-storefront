@@ -8,7 +8,7 @@ import useCart, { useShopScope } from '@/hooks/use-cart';
 import Summary from './summary';
 import CartItem from './cart-item';
 
-const CartPage = () => {
+const CartPage = ({ legacyCartUrl }: { legacyCartUrl?: string }) => {
   const { ready } = useShopScope();
   const items = useCart((state) => state.items);
 
@@ -19,6 +19,7 @@ const CartPage = () => {
       <Container>
         <div className="px-4 py-16 sm:px-6 lg:px-8">
           <h1 className="text-3xl font-bold text-black">Shopping Cart</h1>
+          {legacyCartUrl && <a href={legacyCartUrl} className="mt-3 inline-block underline">Continue on the legacy storefront</a>}
 
           <div className="mt-12 lg:grid lg:grid-cols-12 lg:items-start gap-x-12">
             <div className="lg:col-span-7">
@@ -30,7 +31,7 @@ const CartPage = () => {
                 </ul>
               )}
             </div>
-            <Suspense fallback={null}><Summary /></Suspense>
+            <Suspense fallback={null}><Summary checkoutDisabled={Boolean(legacyCartUrl)} /></Suspense>
           </div>
         </div>
       </Container>

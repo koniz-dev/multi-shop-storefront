@@ -1,1 +1,5 @@
-export { default } from '@/app/(routes)/cart/components/cart-page';
+import CartPage from './components/cart-page';
+
+export default function LegacyCartPage() {
+  return <CartPage />;
+}

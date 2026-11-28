@@ -20,7 +20,7 @@ function writeAttempt(key: string, attempt: CheckoutAttempt | null) {
   } catch { /* Checkout still works if browser storage is unavailable. */ }
 }
 
-const Summary = () => {
+const Summary = ({ checkoutDisabled }: { checkoutDisabled: boolean }) => {
   const searchParams = useSearchParams();
   const { checkoutPath } = useShopScope();
   const [pending, setPending] = useState(false);
@@ -120,7 +120,7 @@ const Summary = () => {
     }
   };
 
-  if (items.length === 0) return null;
+  if (items.length === 0 || checkoutDisabled) return null;
 
   return (
     <div className="mt-16 rounded-lg bg-gray-50 px-4 py-6 sm:p-6 lg:col-span-5 lg:mt-0 lg:p-8">

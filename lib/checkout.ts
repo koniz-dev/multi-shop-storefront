@@ -8,6 +8,9 @@ export async function startCheckout(req: Request, slug?: string) {
   try {
     const shop = slug === undefined ? getLegacyShop() : await findShopBySlug(slug);
     if (!shop) return NextResponse.json({ message: 'Shop not found' }, { status: 404 });
+    if (shop.legacyRedirect) {
+      return NextResponse.json({ message: 'Continue checkout on the legacy storefront.' }, { status: 409 });
+    }
 
     const body = await req.json().catch(() => null);
     if (!Array.isArray(body?.items)) {
