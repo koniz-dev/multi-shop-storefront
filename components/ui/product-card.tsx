@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 
 import Currency from '@/components/ui/currency';
 import IconButton from '@/components/ui/icon-button';
-import usePreviewModal from '@/hooks/use-preview-modal';
+import { usePreviewModal, useShopScope } from '@/hooks/use-cart';
 import { ProductInfo, Product, ProductVariant } from '@/types';
 
 interface ProductCardProps {
@@ -21,7 +21,8 @@ const ProductCard: React.FC<ProductCardProps> = ({
   showColorSelector = true,
   showPreviewButton = true,
 }) => {
-  const previewModal = usePreviewModal();
+  const openPreview = usePreviewModal((state) => state.onOpen);
+  const { basePath } = useShopScope();
   const router = useRouter();
 
   const uniqueColors = useMemo(() => {
@@ -46,14 +47,14 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const currentImage = selectedVariant?.images[0]?.url ?? '';
 
   const handleClick = () => {
-    router.push(`/product/${data.id}`);
+    router.push(`${basePath}/product/${data.id}`);
   };
 
   const onPreview: MouseEventHandler<HTMLButtonElement> = (e) => {
     e.stopPropagation();
     if (!selectedVariant) return;
 
-    previewModal.onOpen({
+    openPreview({
       productId: data.id,
       name: data.name,
       description: data.description ?? '',
@@ -123,7 +124,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
 
       {/* Price */}
       <div className="flex items-center justify-between">
-        <Currency value={selectedVariant.price} />
+        {selectedVariant && <Currency value={selectedVariant.price} />}
       </div>
     </div>
   );

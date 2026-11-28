@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ProductInfo, ProductVariant } from '@/types';
+import { Product, ProductInfo, ProductVariant } from '@/types';
 import Gallery from '@/components/gallery';
 import Info from '@/components/info';
 import ProductList from '@/components/product-list';
@@ -9,7 +9,7 @@ import Container from '@/components/ui/container';
 
 interface ProductClientProps {
   product: ProductInfo;
-  relatedProducts: any[];
+  relatedProducts: Product[];
 }
 
 const ProductClient: React.FC<ProductClientProps> = ({

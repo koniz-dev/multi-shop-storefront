@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { ProductVariant } from '@/types';
-import usePreviewModal from '@/hooks/use-preview-modal';
+import { usePreviewModal } from '@/hooks/use-cart';
 
 import Gallery from '@/components/gallery';
 import Info from '@/components/info';

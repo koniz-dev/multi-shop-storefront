@@ -1,36 +1,15 @@
-import { Product } from '@/types';
-import qs from 'query-string';
-
-const URL = `${process.env.NEXT_PUBLIC_API_URL}/products`;
+import type { Product } from '@/types';
+import { getShopData, type Shop } from '@/lib/shop';
 
 interface Query {
   categoryId?: string;
   isFeatured?: boolean;
 }
 
-const getProducts = async (query: Query): Promise<Product[]> => {
-  try {
-    const url = qs.stringifyUrl({
-      url: URL,
-      query: {
-        categoryId: query.categoryId,
-        isFeatured: query.isFeatured,
-      },
-    });
-
-    const res = await fetch(url);
-
-    if (!res.ok) {
-      console.error('Failed to fetch products:', await res.text());
-      return [];
-    }
-
-    const data: Product[] = await res.json();
-    return data;
-  } catch (error) {
-    console.error('Error in getProducts:', error);
-    return [];
-  }
-};
-
-export default getProducts;
+export default async function getProducts(shop: Shop, query: Query) {
+  const search = new URLSearchParams();
+  if (query.categoryId) search.set('categoryId', query.categoryId);
+  if (query.isFeatured !== undefined) search.set('isFeatured', String(query.isFeatured));
+  if (shop.slug) search.set('status', 'active');
+  return (await getShopData<Product[]>(shop, `products?${search.toString()}`)) ?? [];
+}

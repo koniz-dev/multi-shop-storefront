@@ -5,7 +5,7 @@ import { ProductInfo } from '@/types';
 import { ProductVariant } from '@/types';
 import Currency from '@/components/ui/currency';
 import { Button } from '@/components/ui/button';
-import useCart from '@/hooks/use-cart';
+import useCart, { useShopScope } from '@/hooks/use-cart';
 import { useState, useMemo } from 'react';
 
 interface InfoProps {
@@ -19,7 +19,8 @@ const Info: React.FC<InfoProps> = ({
   currentVariant,
   onVariantChange,
 }) => {
-  const cart = useCart();
+  const addItem = useCart((state) => state.addItem);
+  const { ready } = useShopScope();
 
   // Unique colors and sizes from variants
   const colors = useMemo(
@@ -88,7 +89,7 @@ const Info: React.FC<InfoProps> = ({
   };
 
   const onAddToCart = () => {
-    cart.addItem({
+    addItem({
       productId: data.productId,
       variantId: currentVariant.id,
       name: data.name,
@@ -167,6 +168,7 @@ const Info: React.FC<InfoProps> = ({
           onClick={onAddToCart}
           className="flex items-center gap-x-2"
           disabled={
+            !ready ||
             currentVariant.stock === 0 ||
             currentVariant.status === 'disabled' ||
             currentVariant.status === 'discontinued'

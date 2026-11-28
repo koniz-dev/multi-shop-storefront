@@ -1,11 +1,6 @@
-import { Color } from '@/types';
+import type { Color } from '@/types';
+import { getShopData, type Shop } from '@/lib/shop';
 
-const URL = `${process.env.NEXT_PUBLIC_API_URL}/colors`;
-
-const getColors = async (): Promise<Color[]> => {
-  const res = await fetch(URL);
-
-  return res.json();
-};
-
-export default getColors;
+export default async function getColors(shop: Shop) {
+  return (await getShopData<Color[]>(shop, 'colors')) ?? [];
+}

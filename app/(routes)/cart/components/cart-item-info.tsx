@@ -7,7 +7,8 @@ interface CartItemProps {
 }
 
 const CartItemInfo: React.FC<CartItemProps> = ({ item }: CartItemProps) => {
-  const { addItem, decreaseItemQuantity } = useCart();
+  const addItem = useCart((state) => state.addItem);
+  const decreaseItemQuantity = useCart((state) => state.decreaseItemQuantity);
 
   return (
     <div className="space-y-1">

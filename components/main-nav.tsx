@@ -8,15 +8,16 @@ import { Category } from '@/types';
 
 interface MainNavProps {
   data: Category[];
+  basePath: string;
 }
 
-const MainNav: React.FC<MainNavProps> = ({ data }) => {
+const MainNav: React.FC<MainNavProps> = ({ data, basePath }) => {
   const pathname = usePathname();
 
   const routes = data.map((route) => ({
-    href: `/category/${route.id}`,
+    href: `${basePath}/category/${route.id}`,
     label: route.name,
-    active: pathname === `/category/${route.id}`,
+    active: pathname === `${basePath}/category/${route.id}`,
   }));
 
   return (

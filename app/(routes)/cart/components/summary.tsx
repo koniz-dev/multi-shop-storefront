@@ -1,24 +1,31 @@
 'use client';
 
-import axios from 'axios';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
-import useCart from '@/hooks/use-cart';
+import useCart, { useShopScope } from '@/hooks/use-cart';
 import { toast } from 'react-hot-toast';
 
 const Summary = () => {
   const searchParams = useSearchParams();
+  const { checkoutPath } = useShopScope();
+  const [pending, setPending] = useState(false);
   const items = useCart((state) => state.items);
   const removeAll = useCart((state) => state.removeAll);
 
   useEffect(() => {
-    if (searchParams.get('success')) {
+    const url = new URL(window.location.href);
+    const success = url.searchParams.get('success') === '1';
+    const canceled = url.searchParams.get('canceled') === '1';
+    if (!success && !canceled) return;
+    url.searchParams.delete('success');
+    url.searchParams.delete('canceled');
+    window.history.replaceState(null, '', url);
+    if (success) {
       toast.success('Payment completed.');
       removeAll();
-    }
-    if (searchParams.get('canceled')) {
+    } else {
       toast.error('Payment canceled.');
     }
   }, [searchParams, removeAll]);
@@ -29,21 +36,25 @@ const Summary = () => {
   );
 
   const onCheckout = async () => {
+    setPending(true);
     try {
-      const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/checkout`,
-        {
-          items: items.map((i) => ({
-            variantId: i.variantId,
-            quantity: i.quantity,
-          })),
-        },
-      );
-      window.location.href = response.data.url;
+      const response = await fetch(checkoutPath, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: items.map(({ variantId, quantity }) => ({ variantId, quantity })),
+        }),
+      });
+      if (!response.ok) throw new Error('Checkout failed');
+      const data = await response.json();
+      window.location.assign(data.url);
     } catch {
+      setPending(false);
       toast.error('Checkout failed.');
     }
   };
+
+  if (items.length === 0) return null;
 
   return (
     <div className="mt-16 rounded-lg bg-gray-50 px-4 py-6 sm:p-6 lg:col-span-5 lg:mt-0 lg:p-8">
@@ -63,7 +74,7 @@ const Summary = () => {
 
       <Button
         onClick={onCheckout}
-        disabled={items.length === 0}
+        disabled={pending}
         className="w-full mt-6"
       >
         Checkout
