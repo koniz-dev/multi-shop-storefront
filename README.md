@@ -29,6 +29,8 @@ Publish a shop in Admin under **Store settings → Storefront** to make it avail
 
 The Admin deployment needs `STOREFRONT_APP_URL` for slug checkout return URLs. Deploy the Admin slug endpoint before enabling slug routes. Keep the existing `FRONTEND_STORE_URL` on the Admin deployment that handles legacy checkout. Carts are stored per shop ID and browser origin. Existing carts are copied only when their original shop is known.
 
+Deploy the matching Admin checkout and webhook before enabling payment-status confirmation. The storefront retries a failed session request with the same checkout attempt key and clears the matching cart after the Admin verifies payment.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
