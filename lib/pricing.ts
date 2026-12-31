@@ -1,4 +1,4 @@
-// The same file is in ecommerce-admin, so the cart shows what checkout will charge.
+// The same file is in multi-shop-admin, so the cart shows what checkout will charge.
 // All amounts are in cents.
 export interface ShippingTerms {
   fee: number;

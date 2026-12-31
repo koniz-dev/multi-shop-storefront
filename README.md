@@ -1,23 +1,25 @@
-# Ecommerce Store
+# Multi-shop Storefront
 
-The customer storefront of a multi-shop commerce platform. Each shop has its own address at `/s/<slug>`. The dashboard, API and database are in [ecommerce-admin](https://github.com/koniz-dev/ecommerce-admin).
+The customer storefront of a multi-shop commerce platform. Each shop has its own address at `/s/<slug>`. The dashboard, API and database are in [multi-shop-admin](https://github.com/koniz-dev/multi-shop-admin).
 
-**Live:** [Sample storefront](https://ecommerce-store-rho-seven.vercel.app/s/nha-may) (Stripe test mode, no real payments)
+**Live:** [Sample storefront](https://ecommerce-store-rho-seven.vercel.app/s/rattan-house) (Stripe test mode, no real payments)
 
-![Storefront home page](https://raw.githubusercontent.com/koniz-dev/ecommerce-admin/HEAD/docs/images/storefront.webp)
+![Storefront home page](https://raw.githubusercontent.com/koniz-dev/multi-shop-admin/HEAD/docs/images/storefront.webp)
 
 | Product | Cart |
 |---|---|
-| ![Product page](https://raw.githubusercontent.com/koniz-dev/ecommerce-admin/HEAD/docs/images/product.webp) | ![Cart with a discount code and shipping](https://raw.githubusercontent.com/koniz-dev/ecommerce-admin/HEAD/docs/images/cart.webp) |
+| ![Product page](https://raw.githubusercontent.com/koniz-dev/multi-shop-admin/HEAD/docs/images/product.webp) | ![Cart with a discount code and shipping](https://raw.githubusercontent.com/koniz-dev/multi-shop-admin/HEAD/docs/images/cart.webp) |
 
 - Browse by category, filter by size, color and stock, and search without accents.
 - See discounts and shipping in the cart before paying with Stripe Checkout.
 - Follow an order from a private link, without an account.
 - Vietnamese and English, on phones and desktops.
 
-The [feature documents and acceptance tests](https://github.com/koniz-dev/ecommerce-admin/blob/HEAD/docs/uat/README.md) (in Vietnamese) cover both apps.
+The [feature documents and acceptance tests](https://github.com/koniz-dev/multi-shop-admin/blob/HEAD/docs/uat/README.md) (in Vietnamese) cover both apps.
 
 Built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, next-intl and Zustand.
+
+Both apps are part of [multi-shop-platform](https://github.com/koniz-dev/multi-shop-platform).
 
 ## Run it
 
@@ -30,7 +32,7 @@ npm run dev
 
 ## Runtime storefront configuration
 
-Publish a shop in Admin under **Store settings → Storefront** to make it available at `/s/<slug>`. The storefront looks up the shop when handling the request.
+Publish a shop in Admin under **Online store** to make it available at `/s/<slug>`. The storefront looks up the shop when handling the request.
 
 | Server environment variable | Purpose |
 | --- | --- |
@@ -43,6 +45,6 @@ The Admin deployment needs `STOREFRONT_APP_URL` for slug checkout return URLs. D
 
 Deploy the matching Admin checkout and webhook before enabling payment-status confirmation. The storefront retries a failed session request with the same checkout attempt key and clears the matching cart after the Admin verifies payment.
 
-During the staging pilot, a shop marked for the legacy route redirects its slug pages to its configured legacy storefront. Existing Stripe returns under the slug still resolve checkout status for that shop. Keep the deployment that serves these callback routes running during rollback. [Staging pilot runbook](https://github.com/koniz-dev/ecommerce-admin/blob/HEAD/docs/staging-shop-pilot.md)
+During the staging pilot, a shop marked for the legacy route redirects its slug pages to its configured legacy storefront. Existing Stripe returns under the slug still resolve checkout status for that shop. Keep the deployment that serves these callback routes running during rollback. [Staging pilot runbook](https://github.com/koniz-dev/multi-shop-admin/blob/HEAD/docs/staging-shop-pilot.md)
 
-The browser tests for both apps are in the Admin repo, under [e2e](https://github.com/koniz-dev/ecommerce-admin/tree/HEAD/e2e).
+The browser tests for both apps are in the Admin repo, under [e2e](https://github.com/koniz-dev/multi-shop-admin/tree/HEAD/e2e).
