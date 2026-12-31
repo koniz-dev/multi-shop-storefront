@@ -1,7 +1,7 @@
-import { getCheckoutStatus, startCheckout } from '@/lib/checkout';
+import { readCheckout, startCheckout } from '@/lib/checkout';
 
 export function GET(req: Request) {
-  return getCheckoutStatus(req);
+  return readCheckout(req);
 }
 
 export async function POST(req: Request) {

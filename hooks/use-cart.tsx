@@ -2,15 +2,15 @@
 
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 import { createStore, useStore } from 'zustand';
-import { toast } from 'react-hot-toast';
 import { persist, createJSONStorage } from 'zustand/middleware';
 
+import { maxQuantity } from '@/lib/catalog';
 import type { CartItem, ProductInfo } from '@/types';
 
 interface CartStore {
   items: CartItem[];
   addItem: (item: CartItem) => void;
-  decreaseItemQuantity: (variantId: string) => void;
+  setQuantity: (variantId: string, quantity: number) => void;
   removeItem: (variantId: string) => void;
   removeAll: () => void;
 }
@@ -52,56 +52,27 @@ function createCart(storeId: string, migrateLegacyCart: boolean) {
       items: [],
 
       addItem: (item: CartItem) => {
-        const currentItems = get().items;
-        const existingItem = currentItems.find(
-          (i) => i.variantId === item.variantId,
-        );
-
-        if (existingItem) {
-          const updatedItems = currentItems.map((i) =>
-            i.variantId === item.variantId
-              ? { ...i, quantity: i.quantity + item.quantity }
-              : i,
-          );
-          set({ items: updatedItems });
-          toast.success('Increased quantity in cart.');
-        } else {
-          set({ items: [...currentItems, item] });
-          toast.success('Item added to cart.');
-        }
+        const items = get().items;
+        const existing = items.find((i) => i.variantId === item.variantId);
+        set({
+          items: existing
+            ? items.map((i) => i.variantId === item.variantId
+                ? { ...item, quantity: Math.min(i.quantity + item.quantity, maxQuantity) }
+                : i)
+            : [...items, item],
+        });
       },
 
-      decreaseItemQuantity: (variantId: string) => {
-        const currentItems = get().items;
-        const existingItem = currentItems.find(
-          (i) => i.variantId === variantId,
-        );
-
-        if (!existingItem) return;
-
-        if (existingItem.quantity === 1) {
-          set({ items: currentItems.filter((i) => i.variantId !== variantId) });
-          toast.success('Item removed from cart.');
-        } else {
-          const updatedItems = currentItems.map((i) =>
-            i.variantId === variantId ? { ...i, quantity: i.quantity - 1 } : i,
-          );
-          set({ items: updatedItems });
-          toast.success('Decreased quantity.');
-        }
+      setQuantity: (variantId: string, quantity: number) => {
+        const next = Math.min(Math.max(Math.trunc(quantity), 1), maxQuantity);
+        set({ items: get().items.map((i) => i.variantId === variantId ? { ...i, quantity: next } : i) });
       },
 
       removeItem: (variantId: string) => {
-        set({
-          items: get().items.filter((i) => i.variantId !== variantId),
-        });
-        toast.success('Item removed from cart.');
+        set({ items: get().items.filter((i) => i.variantId !== variantId) });
       },
 
-      removeAll: () => {
-        set({ items: [] });
-        toast.success('Cart cleared.');
-      },
+      removeAll: () => set({ items: [] }),
     }),
     {
       name: `cart-storage:${storeId}`,

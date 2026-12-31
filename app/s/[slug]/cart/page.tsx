@@ -1,5 +1,11 @@
+import { getTranslations } from 'next-intl/server';
+
 import CartPage from '@/app/(routes)/cart/components/cart-page';
 import { redirectToLegacy, requireShop } from '@/lib/shop';
+
+export async function generateMetadata() {
+  return { title: (await getTranslations('Cart'))('title') };
+}
 
 export default async function ShopCartPage({ params, searchParams }: {
   params: Promise<{ slug: string }>;

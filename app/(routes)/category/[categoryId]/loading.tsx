@@ -1,29 +1,18 @@
-import Container from '@/components/ui/container';
+import ProductGridSkeleton from '@/components/product/product-grid-skeleton';
 import Skeleton from '@/components/ui/skeleton';
 
-const Loading = () => {
-  return (
-    <Container>
-      <div className="w-full h-full p-8">
-        <Skeleton className="w-full aspect-square rounded-xl md:aspect-[2.4/1]" />
-        <div className="lg:grid lg:grid-cols-5 lg:gap-x-8 mt-8 h-full">
-          <div className="hidden lg:block">
-            <Skeleton className="w-full h-[500px] rounded-xl" />
-          </div>
-          <div className="mt-6 lg:col-span-4 lg:mt-0">
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              <Skeleton className="aspect-square rounded-xl" />
-              <Skeleton className="aspect-square rounded-xl" />
-              <Skeleton className="aspect-square rounded-xl" />
-              <Skeleton className="aspect-square rounded-xl" />
-              <Skeleton className="aspect-square rounded-xl" />
-              <Skeleton className="aspect-square rounded-xl" />
-            </div>
-          </div>
-        </div>
+const Loading = () => (
+  <div className="page-gutter pb-14" aria-busy>
+    <Skeleton className="my-4 h-4 w-48" />
+    <Skeleton className="h-44 rounded-xl sm:h-64" />
+    <div className="mt-6 grid gap-x-10 lg:grid-cols-[13rem_minmax(0,1fr)]">
+      <Skeleton className="hidden h-80 lg:block" />
+      <div>
+        <Skeleton className="h-11" />
+        <ProductGridSkeleton count={6} className="grid grid-cols-2 gap-x-4 gap-y-8 pt-6 sm:grid-cols-3 sm:gap-x-6" />
       </div>
-    </Container>
-  );
-};
+    </div>
+  </div>
+);
 
 export default Loading;

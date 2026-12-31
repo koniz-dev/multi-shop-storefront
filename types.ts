@@ -44,6 +44,8 @@ export interface Category {
   id: string;
   name: string;
   billboard: Billboard;
+  /** Borrowed from a product. Only in the list of categories. */
+  imageUrl?: string | null;
   createdAt: string;
   updatedAt: string;
 }

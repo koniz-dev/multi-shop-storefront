@@ -33,6 +33,8 @@ Deploy the matching Admin checkout and webhook before enabling payment-status co
 
 During the staging pilot, a shop marked for the legacy route redirects its slug pages to its configured legacy storefront. Existing Stripe returns under the slug still resolve checkout status for that shop. Keep the deployment that serves these callback routes running during rollback. [Staging pilot runbook](https://github.com/koniz-dev/ecommerce-admin/blob/HEAD/docs/staging-shop-pilot.md)
 
+The browser tests for both apps are in the Admin repo, under [e2e](https://github.com/koniz-dev/ecommerce-admin/tree/HEAD/e2e).
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

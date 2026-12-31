@@ -1,26 +1,16 @@
-import Container from '@/components/ui/container';
 import Skeleton from '@/components/ui/skeleton';
 
-const Loading = () => {
-  return (
-    <Container>
-      <div className="w-full h-full p-8">
-        <div className="mx-auto px-4 py-10 sm:px-6 max-w-7xl lg:px-8">
-          <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8">
-            <Skeleton className="rounded-xl aspect-square" />
-            <div className="mt-10 px-4 sm:mt-16 sm:px-0 lg:mt-0">
-              <Skeleton className="rounded-xl aspect-square" />
-            </div>
-          </div>
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            <Skeleton className="aspect-square rounded-xl" />
-            <Skeleton className="aspect-square rounded-xl" />
-            <Skeleton className="aspect-square rounded-xl" />
-          </div>
-        </div>
+const Loading = () => (
+  <div className="page-gutter pb-14" aria-busy>
+    <Skeleton className="my-4 h-4 w-64" />
+    <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <Skeleton className="aspect-square rounded-lg" />
+      <div className="space-y-6 lg:py-2">
+        <Skeleton className="h-9 w-4/5" /><Skeleton className="h-8 w-28" />
+        <Skeleton className="h-11 w-52" /><Skeleton className="h-11 w-64" /><Skeleton className="h-12 sm:max-w-sm" />
       </div>
-    </Container>
-  );
-};
+    </div>
+  </div>
+);
 
 export default Loading;

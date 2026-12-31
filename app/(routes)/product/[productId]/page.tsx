@@ -1,9 +1,17 @@
 import StorefrontProduct from '@/components/storefront-product';
-import { requireShop } from '@/lib/shop';
+import { productMetadata } from '@/lib/metadata';
+import { getLegacyShop, requireShop } from '@/lib/shop';
 
-export default async function ProductPage({ params }: {
+interface Props {
   params: Promise<{ productId: string }>;
-}) {
-  const { productId } = await params;
-  return <StorefrontProduct shop={await requireShop()} productId={productId} />;
+  searchParams: Promise<{ variant?: string | string[] }>;
+}
+
+export async function generateMetadata({ params }: Props) {
+  return productMetadata(getLegacyShop(), (await params).productId);
+}
+
+export default async function ProductPage({ params, searchParams }: Props) {
+  const [{ productId }, { variant }] = await Promise.all([params, searchParams]);
+  return <StorefrontProduct shop={await requireShop()} productId={productId} variantId={variant} />;
 }

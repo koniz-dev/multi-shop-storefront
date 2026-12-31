@@ -1,53 +1,50 @@
 'use client';
 
-import {
-  Dialog,
-  Transition,
-  TransitionChild,
-  DialogPanel,
-} from '@headlessui/react';
+import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { X } from 'lucide-react';
-import { Fragment } from 'react';
+import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 
-import IconButton from '@/components/ui/icon-button';
+import { cn } from '@/lib/utils';
 
 interface ModalProps {
   open: boolean;
   onClose: () => void;
-  children: React.ReactNode;
+  title: string;
+  /** "side" is a drawer from the left. "center" is a dialog that becomes a bottom sheet on phones. */
+  placement?: 'center' | 'side';
+  hideTitle?: boolean;
+  className?: string;
+  children: ReactNode;
 }
 
-const Modal: React.FC<ModalProps> = ({ open, onClose, children }) => {
+export default function Modal({ open, onClose, title, placement = 'center', hideTitle, className, children }: ModalProps) {
+  const t = useTranslations('Common');
+  const side = placement === 'side';
   return (
-    <Transition show={open} appear as={Fragment}>
-      <Dialog as="div" className="relative z-10" onClose={onClose}>
-        <div className="fixed inset-0 bg-black/80 bg-opacity-50" />
-
-        <div className="fixed inset-0 overflow-y-auto">
-          <div className="flex min-h-full items-center justify-center p-4 text-center">
-            <TransitionChild
-              as={Fragment}
-              enter="ease-out duration-300"
-              enterFrom="opacity-0 scale-95"
-              enterTo="opacity-100 scale-100"
-              leave="ease-in duration-200"
-              leaveFrom="opacity-100 scale-100"
-              leaveTo="opacity-0 scale-95"
-            >
-              <DialogPanel className="w-full max-w-3xl overflow-hidden rounded-lg text-left align-middle">
-                <div className="relative flex w-full items-center overflow-hidden bg-white px-4 pb-8 pt-14 shadow-2xl sm:px-6 sm:pt-8 md:p-6 lg:p-8">
-                  <div className="absolute right-4 top-4">
-                    <IconButton onClick={onClose} icon={<X size={15} />} />
-                  </div>
-                  {children}
-                </div>
-              </DialogPanel>
-            </TransitionChild>
+    <Dialog open={open} onClose={onClose} transition className="relative z-50 transition duration-200 data-closed:opacity-0">
+      <DialogBackdrop className="fixed inset-0 bg-black/50" />
+      <div className={cn('fixed inset-0 flex', side ? 'justify-start' : 'items-end justify-center sm:items-center sm:p-6')}>
+        <DialogPanel
+          transition
+          className={cn(
+            'flex flex-col overflow-hidden bg-background shadow-xl transition duration-200 ease-out',
+            side
+              ? 'h-full w-[min(20rem,88vw)] data-closed:-translate-x-full'
+              : 'max-h-[92dvh] w-full max-w-4xl rounded-t-xl data-closed:translate-y-6 sm:rounded-xl',
+            className,
+          )}
+        >
+          <div className={cn('flex shrink-0 items-center justify-between gap-4 py-2 pr-2 pl-5', !hideTitle && 'border-b')}>
+            <DialogTitle className={cn('min-w-0 truncate font-semibold', hideTitle && 'sr-only')}>{title}</DialogTitle>
+            <button type="button" onClick={onClose} aria-label={t('close')}
+              className="ml-auto grid size-11 shrink-0 place-content-center rounded-md hover:bg-muted">
+              <X className="size-5" aria-hidden />
+            </button>
           </div>
-        </div>
-      </Dialog>
-    </Transition>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+        </DialogPanel>
+      </div>
+    </Dialog>
   );
-};
-
-export default Modal;
+}
