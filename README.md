@@ -4,7 +4,11 @@ The customer storefront of a multi-shop commerce platform. Each shop has its own
 
 **Live:** [Sample storefront](https://ecommerce-store-rho-seven.vercel.app/s/nha-may) (Stripe test mode, no real payments)
 
-![Storefront home](https://raw.githubusercontent.com/koniz-dev/ecommerce-admin/HEAD/docs/uat/images/05-xem-hang/01.webp)
+![Storefront home page](https://raw.githubusercontent.com/koniz-dev/ecommerce-admin/HEAD/docs/images/storefront.webp)
+
+| Product | Cart |
+|---|---|
+| ![Product page](https://raw.githubusercontent.com/koniz-dev/ecommerce-admin/HEAD/docs/images/product.webp) | ![Cart with a discount code and shipping](https://raw.githubusercontent.com/koniz-dev/ecommerce-admin/HEAD/docs/images/cart.webp) |
 
 - Browse by category, filter by size, color and stock, and search without accents.
 - See discounts and shipping in the cart before paying with Stripe Checkout.
