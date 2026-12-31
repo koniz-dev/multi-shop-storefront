@@ -14,11 +14,13 @@ import { cartFingerprint, checkoutErrorKey, readAttempt, writeAttempt, type Chec
 import DiscountField from './discount-field';
 import type { CodeResult } from './use-cart-quote';
 
-export default function OrderSummary({ items, price, quote, blocked, busy, onStart, onRejected, onApplyCode, onRemoveCode }: {
+export default function OrderSummary({ items, price, quote, lostCode, blocked, busy, onStart, onRejected, onApplyCode, onRemoveCode }: {
   items: CartItem[];
   price: ReturnType<typeof priceOrder>;
   /** Null when the shop could not be asked. */
   quote: CartQuote | null;
+  /** A saved code that stopped working. */
+  lostCode: string;
   /** A marked line must be fixed first. */
   blocked: boolean;
   /** A returned payment is still being confirmed, or prices are loading. */
@@ -98,9 +100,9 @@ export default function OrderSummary({ items, price, quote, blocked, busy, onSta
         </div>
       </dl>
       {toFree > 0 && <p className="mt-3 text-sm text-muted-foreground">{t('toFreeShipping', { amount: format.number(toFree / 100, 'price') })}</p>}
-      {(quote?.acceptsCodes || quote?.discount) && (
+      {quote && (quote.acceptsCodes || quote.discount || lostCode) && (
         <div className="mt-4 border-t border-foreground/15 pt-4">
-          <DiscountField discount={quote.discount} applies={price.discountAmount > 0} disabled={pending || busy} onApply={onApplyCode} onRemove={onRemoveCode} />
+          <DiscountField discount={quote.discount} lostCode={lostCode} applies={price.discountAmount > 0} disabled={pending || busy} onApply={onApplyCode} onRemove={onRemoveCode} />
         </div>
       )}
       {error && (

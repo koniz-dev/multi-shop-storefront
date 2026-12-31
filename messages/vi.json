@@ -211,6 +211,7 @@
     "remove": "Bỏ mã {code}",
     "invalid": "Mã không đúng hoặc đã hết hạn.",
     "failed": "Chưa kiểm tra được mã. Hãy thử lại.",
+    "lost": "Mã {code} không còn dùng được. Tổng tiền đã được tính lại.",
     "minimum": "Mã này dùng cho đơn từ {amount}."
   }
 }

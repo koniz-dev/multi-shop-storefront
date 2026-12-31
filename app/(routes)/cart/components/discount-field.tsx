@@ -8,8 +8,10 @@ import { Button } from '@/components/ui/button';
 import type { DiscountTerms } from '@/lib/pricing';
 import type { CodeResult } from './use-cart-quote';
 
-export default function DiscountField({ discount, applies, disabled, onApply, onRemove }: {
+export default function DiscountField({ discount, lostCode, applies, disabled, onApply, onRemove }: {
   discount: DiscountTerms | null;
+  /** A saved code that stopped working, or an empty string. */
+  lostCode: string;
   /** False while the cart is below the code's minimum. */
   applies: boolean;
   disabled: boolean;
@@ -33,6 +35,8 @@ export default function DiscountField({ discount, applies, disabled, onApply, on
     if (result !== 'applied') input.current?.focus();
   }
 
+  const message = problem ? t(problem) : lostCode && t('lost', { code: lostCode });
+
   if (discount) {
     return (
       <div role="status">
@@ -55,13 +59,13 @@ export default function DiscountField({ discount, applies, disabled, onApply, on
       <label htmlFor="discount-code" className="text-sm font-medium">{t('label')}</label>
       <div className="mt-1.5 flex gap-2">
         <input ref={input} id="discount-code" name="code" maxLength={30} autoComplete="off" autoCapitalize="characters" spellCheck={false}
-          disabled={disabled} aria-invalid={!!problem} aria-describedby={problem ? 'discount-problem' : undefined}
+          disabled={disabled} aria-invalid={!!problem} aria-describedby={message ? 'discount-problem' : undefined}
           className="h-11 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-base uppercase aria-invalid:border-destructive sm:text-sm" />
         <Button type="submit" variant="outline" disabled={disabled || pending}>
           {pending && <LoaderCircle className="animate-spin" aria-hidden />}{t('apply')}
         </Button>
       </div>
-      {problem && <p id="discount-problem" role="alert" className="mt-1.5 text-sm text-destructive">{t(problem)}</p>}
+      {message && <p id="discount-problem" role="alert" className="mt-1.5 text-sm text-destructive">{message}</p>}
     </form>
   );
 }

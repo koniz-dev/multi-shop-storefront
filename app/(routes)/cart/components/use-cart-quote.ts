@@ -19,6 +19,7 @@ export function useCartQuote(items: CartItem[], enabled: boolean) {
   const { checkoutPath } = useShopScope();
   const key = discountKey(checkoutPath);
   const [quote, setQuote] = useState<(CartQuote & { ids: string }) | null>(null);
+  const [lostCode, setLostCode] = useState('');
   const [answered, setAnswered] = useState(false);
   const [round, setRound] = useState(0);
   const ids = items.map(({ variantId }) => variantId).sort().join(',');
@@ -33,8 +34,9 @@ export function useCartQuote(items: CartItem[], enabled: boolean) {
   useEffect(() => {
     if (!active) return;
     const controller = new AbortController();
-    load(readCode(key), controller.signal)
-      .then(setQuote)
+    const saved = readCode(key);
+    load(saved, controller.signal)
+      .then((next) => { setQuote(next); setLostCode(next.discount ? '' : saved); })
       // The cart still opens with its saved prices. Checkout has the final say.
       .catch((error) => { if (!controller.signal.aborted) { console.error('[CART_QUOTE]', error); setQuote(null); } })
       .finally(() => { if (!controller.signal.aborted) setAnswered(true); });
@@ -50,6 +52,8 @@ export function useCartQuote(items: CartItem[], enabled: boolean) {
 
   return {
     quote: active ? quote : null,
+    /** A code that worked before and no longer does. */
+    lostCode: active ? lostCode : '',
     /** Undefined when the shop no longer sells it, null when that is not known yet. */
     live: (variantId: string) => (active && quote?.ids.includes(variantId) ? quote.variants[variantId] : null),
     /** False until the first answer, or the first failure. */
@@ -62,6 +66,7 @@ export function useCartQuote(items: CartItem[], enabled: boolean) {
         if (!next.discount) return 'invalid';
         save(next.discount.code);
         setQuote(next);
+        setLostCode('');
         return 'applied';
       } catch {
         return 'failed';

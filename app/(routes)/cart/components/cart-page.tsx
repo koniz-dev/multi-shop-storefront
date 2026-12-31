@@ -32,7 +32,7 @@ function CartContent({ legacyCartUrl }: CartPageProps) {
   const { basePath, checkoutPath } = useShopScope();
   const items = useCart((state) => state.items);
   const payment = usePaymentReturn();
-  const { quote, live: liveOf, ready, refresh, applyCode, removeCode } = useCartQuote(items, !legacyCartUrl);
+  const { quote, lostCode, live: liveOf, ready, refresh, applyCode, removeCode } = useCartQuote(items, !legacyCartUrl);
 
   // An open payment session for this same cart already holds its stock, so low numbers are the
   // buyer's own reservation. Checkout resumes that session.
@@ -92,7 +92,7 @@ function CartContent({ legacyCartUrl }: CartPageProps) {
             )}
           </div>
           {!legacyCartUrl && (
-            <OrderSummary items={items} price={price} quote={quote} blocked={lines.some(({ problem }) => problem)} busy={payment.unresolved || !ready}
+            <OrderSummary items={items} price={price} quote={quote} lostCode={lostCode} blocked={lines.some(({ problem }) => problem)} busy={payment.unresolved || !ready}
               onStart={payment.dismiss} onRejected={refresh} onApplyCode={applyCode} onRemoveCode={removeCode} />
           )}
         </div>

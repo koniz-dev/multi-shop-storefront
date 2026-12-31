@@ -211,6 +211,7 @@
     "remove": "Remove code {code}",
     "invalid": "This code isn't valid or has expired.",
     "failed": "We couldn't check the code. Try again.",
+    "lost": "Code {code} no longer works. Your total has been updated.",
     "minimum": "This code works on orders from {amount}."
   }
 }
